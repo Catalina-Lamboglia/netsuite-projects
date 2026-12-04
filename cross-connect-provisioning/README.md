@@ -70,12 +70,3 @@ cross-connect-provisioning/
 | `custrecord_cfg_noc_queue_email` | Email Address | Target NOC ticketing queue address. |
 | `custrecord_cfg_bulk_mr_script_id` | Free-Form Text | Map/Reduce Script ID for bulk order fallback. |
 | `custrecord_cfg_bulk_mr_deploy_id` | Free-Form Text | Map/Reduce Deployment ID for bulk order fallback. |
-
----
-
-## Local Testing
-
-```bash
-npm run test
-```
-Runs Jest unit tests verifying port validation rules, state-transition guards, idempotency filters, record creation, and task offloading without requiring a live NetSuite sandbox.
