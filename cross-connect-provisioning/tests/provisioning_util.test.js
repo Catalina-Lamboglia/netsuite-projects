@@ -22,6 +22,25 @@ jest.mock('N/record', () => ({
     load: jest.fn(() => mockEditableRec)
 }), { virtual: true });
 
+jest.mock('N/task', () => ({
+    TaskType: {
+        MAP_REDUCE: 'MAP_REDUCE'
+    },
+    create: jest.fn(() => ({
+        submit: jest.fn(() => 'TASK_12345')
+    }))
+}), { virtual: true });
+
+jest.mock('./config_util', () => ({
+    getProvisioningConfig: jest.fn(() => ({
+        nocAuthorId: 55,
+        nocQueueEmail: 'noc@example.com',
+        bulkMrScriptId: 'customscript_bulk_provision_mr',
+        bulkMrDeploymentId: 'customdeploy_bulk_provision_mr'
+    }))
+}), { virtual: true });
+
+
 jest.mock('N/url', () => ({
     resolveRecord: jest.fn(() => 'https://netsuite.com')
 }), { virtual: true });
@@ -61,6 +80,22 @@ describe('provisioning_util.js', () => {
         expect(mockCustomRec.setValue).toHaveBeenCalledTimes(2);
         expect(mockCustomRec.save).toHaveBeenCalledTimes(1);
     });
+
+    test('queueBulkProvisioningTask submits a Map/Reduce task with target Sales Order ID', () => {
+        const task = require('N/task');
+        const taskId = loadedModule.queueBulkProvisioningTask(1042);
+
+        expect(taskId).toBe('TASK_12345');
+        expect(task.create).toHaveBeenCalledWith({
+            taskType: 'MAP_REDUCE',
+            scriptId: 'customscript_bulk_provision_mr',
+            deploymentId: 'customdeploy_bulk_provision_mr',
+            params: {
+                custscript_target_sales_order_id: 1042
+            }
+        });
+    });
+
 
     test('createCustomRecord throws before touching N/record if fieldValues is an array or empty', () => {
         expect(() => {
